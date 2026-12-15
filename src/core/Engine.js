@@ -49,6 +49,13 @@ export class Engine {
     if (this.onResize) this.onResize(w, h);
   }
 
+  // qualidade gráfica: escala de resolução do render (1 = nativo do display)
+  setPixelRatio(scale = 1) {
+    this._qualityScale = scale;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * scale);
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+  }
+
   start() {
     if (this.running) return;
     this.running = true;
