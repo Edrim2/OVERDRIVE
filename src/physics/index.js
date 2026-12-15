@@ -9,3 +9,5 @@ export * from './brakes/BrakeSystem.js';
 export * from './aero/Aero.js';
 export * from './surfaces/Surfaces.js';
 export * from './damage/DamageModel.js';
+export * from './Vehicle.js';
+export * from './Telemetry.js';
