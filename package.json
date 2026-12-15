@@ -1,0 +1,24 @@
+{
+  "name": "overdrive",
+  "version": "0.1.0",
+  "description": "OVERDRIVE — open-world automotive simulator (Phase 1 foundation)",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "node --test tests/*.test.js",
+    "sim": "node tools/sim-runner.js"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "vite": "^8.4.3"
+  }
+}
