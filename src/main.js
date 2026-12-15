@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { Engine } from './core/Engine.js';
+import { createSportCar } from '../public/legacy/src/vehicle/createSportCar.js';
 
 const canvas = document.getElementById('game-canvas');
 const engine = new Engine(canvas);
@@ -30,21 +31,19 @@ ground.receiveShadow = true;
 scene.add(ground);
 scene.add(new THREE.GridHelper(400, 80, 0x2e3d52, 0x223044));
 
-const placeholder = new THREE.Mesh(
-  new THREE.BoxGeometry(1.8, 1.2, 4.3),
-  new THREE.MeshStandardMaterial({ color: 0xd21f2b, metalness: 0.5, roughness: 0.35 })
-);
-placeholder.position.y = 0.9;
-placeholder.castShadow = true;
-scene.add(placeholder);
+// carro procedural da Fase 1 (assets escritos do zero) — placeholder do modelo
+const car = createSportCar();
+car.group.position.y = 0.47; // rodas tocam o chão
+scene.add(car.group);
 
 engine.camera.position.set(8, 4, -10);
 engine.camera.lookAt(0, 1, 0);
 
-// slow orbit so the pipeline is visibly alive
+// slow turntable so the pipeline is visibly alive
 engine.add({
   update(dt) {
-    placeholder.rotation.y += dt * 0.4;
+    car.group.rotation.y += dt * 0.4;
+    for (const w of car.wheels) w.spin.rotation.x += dt * 2.5;
     const t = performance.now() * 0.00012;
     engine.camera.position.set(Math.cos(t) * 11, 4.5, Math.sin(t) * 11);
     engine.camera.lookAt(0, 1, 0);
