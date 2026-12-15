@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e13" />
+  <title>OVERDRIVE SIM</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e13; }
+    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #eaf0f7; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 0;
+      pointer-events: none; z-index: 10; text-shadow: 0 1px 4px rgba(0,0,0,.7);
+    }
+    #logo { font-weight: 800; letter-spacing: .18em; font-size: 15px; }
+    #logo span { color: #ff3b30; }
+    #stats { font-size: 11px; text-align: right; opacity: .9; line-height: 1.5; }
+
+    #stage-banner {
+      position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%);
+      text-align: center; z-index: 9; pointer-events: none;
+      text-shadow: 0 2px 12px rgba(0,0,0,.9);
+    }
+    #stage-banner h1 { font-size: clamp(28px, 6vw, 54px); letter-spacing: .22em; font-weight: 800; }
+    #stage-banner h1 span { color: #ff3b30; }
+    #stage-banner p { margin-top: 10px; font-size: 13px; letter-spacing: .12em; opacity: .85; }
+
+    #hint {
+      position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%); z-index: 9; font-size: 12px; opacity: .7;
+      text-align: center; pointer-events: none; text-shadow: 0 1px 4px #000;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="topbar">
+    <div id="logo">OVER<span>DRIVE</span> SIM</div>
+    <div id="stats">
+      <div id="hud-fps">– FPS</div>
+      <div id="hud-stage">ETAPA 1/5</div>
+    </div>
+  </div>
+
+  <div id="stage-banner">
+    <h1>OVER<span>DRIVE</span></h1>
+    <p>SIMULAÇÃO AUTOMOTIVA · FUNDAMENTAÇÃO</p>
+  </div>
+
+  <div id="hint">Etapa 1 — estrutura, testes e CI. A física chega nas Etapas 2–3.</div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

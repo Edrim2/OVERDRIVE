@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e13" />
+  <title>OVERDRIVE — Fase 1</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e13; }
+    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #eaf0f7; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+    /* ---------- top bar ---------- */
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 0;
+      pointer-events: none; z-index: 10;
+      text-shadow: 0 1px 4px rgba(0,0,0,.7);
+    }
+    #logo { font-weight: 800; letter-spacing: .18em; font-size: 15px; }
+    #logo span { color: #ff3b30; }
+    #stats { font-size: 11px; text-align: right; opacity: .9; line-height: 1.5; }
+
+    /* ---------- speedometer ---------- */
+    #speedo {
+      position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+      text-align: right; z-index: 10; pointer-events: none;
+      text-shadow: 0 2px 8px rgba(0,0,0,.8);
+    }
+    #hud-speed { font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    #speed-unit { font-size: 12px; letter-spacing: .25em; opacity: .8; }
+    #hud-gear {
+      display: inline-block; margin-top: 6px; min-width: 34px; padding: 2px 8px;
+      background: rgba(255,59,48,.85); border-radius: 6px;
+      font-weight: 800; font-size: 16px; text-align: center;
+    }
+    #rpm-bar {
+      width: 150px; height: 7px; margin-top: 8px; border-radius: 4px;
+      background: rgba(255,255,255,.15); overflow: hidden;
+    }
+    #hud-rpm-fill { display: block; height: 100%; width: 10%; background: #38d96b; transition: width .1s linear; }
+
+    /* ---------- touch controls ---------- */
+    .touch-only { display: none; }
+    body.touch .touch-only { display: block; }
+
+    #stick-zone {
+      position: fixed; left: 20px; bottom: calc(30px + env(safe-area-inset-bottom));
+      width: 140px; height: 140px; border-radius: 50%;
+      background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25);
+      z-index: 20; touch-action: none;
+    }
+    #stick-knob {
+      position: absolute; left: 50%; top: 50%; width: 58px; height: 58px;
+      margin: -29px 0 0 -29px; border-radius: 50%;
+      background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.6);
+      pointer-events: none;
+    }
+    .pedal {
+      position: fixed; border-radius: 50%; z-index: 20;
+      background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.35);
+      color: #fff; font-weight: 800; font-size: 15px; letter-spacing: .05em;
+      touch-action: none; display: flex; align-items: center; justify-content: center;
+    }
+    .pedal.pressed { background: rgba(255,59,48,.55); border-color: #ff3b30; }
+    #btn-gas    { right: 26px;  bottom: calc(110px + env(safe-area-inset-bottom)); width: 92px; height: 92px; }
+    #btn-brake  { right: 130px; bottom: calc(34px + env(safe-area-inset-bottom));  width: 82px; height: 82px; }
+    #btn-handbrake { right: 30px; bottom: calc(216px + env(safe-area-inset-bottom)); width: 62px; height: 62px; font-size: 11px; }
+    .icon-btn {
+      position: fixed; top: calc(46px + env(safe-area-inset-top)); z-index: 20;
+      width: 46px; height: 46px; border-radius: 10px;
+      background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.3);
+      color: #fff; font-size: 20px;
+    }
+    #btn-camera { right: 14px; }
+    #btn-reset  { right: 68px; }
+
+    /* ---------- hint / loading ---------- */
+    #hint {
+      position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%); z-index: 9;
+      font-size: 12px; opacity: .75; text-align: center; pointer-events: none;
+      text-shadow: 0 1px 4px #000;
+    }
+    body.touch #hint { bottom: auto; top: calc(48px + env(safe-area-inset-top)); }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="topbar">
+    <div id="logo">OVER<span>DRIVE</span> · FASE 1</div>
+    <div id="stats">
+      <div id="hud-fps">60 FPS</div>
+      <div id="hud-quality">QUALIDADE: MÉDIA</div>
+    </div>
+  </div>
+
+  <div id="speedo">
+    <div id="hud-speed">0</div>
+    <div id="speed-unit">KM/H</div>
+    <div id="hud-gear">1</div>
+    <div id="rpm-bar"><span id="hud-rpm-fill"></span></div>
+  </div>
+
+  <div id="hint">WASD / setas · ESPAÇO = drift · C = câmera · R = reset</div>
+
+  <!-- touch controls -->
+  <div id="stick-zone" class="touch-only"><div id="stick-knob"></div></div>
+  <div id="btn-gas" class="pedal touch-only">ACELERA</div>
+  <div id="btn-brake" class="pedal touch-only">FREIA</div>
+  <div id="btn-handbrake" class="pedal touch-only">DRIFT</div>
+  <button id="btn-camera" class="icon-btn touch-only" aria-label="Câmera">📷</button>
+  <button id="btn-reset" class="icon-btn touch-only" aria-label="Reset">↺</button>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script>
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+      document.body.classList.add('touch');
+    }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
